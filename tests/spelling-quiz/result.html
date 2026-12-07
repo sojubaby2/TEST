@@ -13,7 +13,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="알아볼괘" />
 <meta property="og:title" content="나의 맞춤법 능력고사 결과는?" />
-<meta property="og:description" content="며칠? 몇일? 너도 12문제로 맞춤법 실력을 확인해 봐!" />
+<meta property="og:description" content="며칠? 몇일? 너도 9문제로 맞춤법 실력을 확인해 봐!" />
 <meta property="og:image" content="https://arabol.co.kr/assets/img/og/spelling-quiz-intro.png" />
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✏️</text></svg>" />
@@ -131,7 +131,7 @@
     indexPercent.style.color = tier.color;
     indexGauge.style.background = tier.color;
     requestAnimationFrame(function () { indexGauge.style.width = percent + "%"; });
-    document.getElementById("indexSub").textContent = "정답률 " + percent + "% · 찍어도 평균 6개쯤은 맞는 시험이에요";
+    document.getElementById("indexSub").textContent = "정답률 " + percent + "% · 찍어도 평균 4~5개쯤은 맞는 시험이에요";
     document.getElementById("gradeDesc").textContent = tier.desc;
 
     // 틀린 문제 다시 보기. 다 맞혔거나 번호가 없으면 어려운 문항 3개를 보여 줍니다.
@@ -161,7 +161,7 @@
     document.getElementById("shareBtn").addEventListener("click", function () {
       shareCurrentPage(
         "맞춤법 능력고사 결과: '" + tier.title + "' " + tier.emoji + " (" + score + "/" + total + "점)",
-        "며칠? 몇일? 너도 12문제로 맞춤법 실력을 확인해 봐!"
+        "며칠? 몇일? 너도 9문제로 맞춤법 실력을 확인해 봐!"
       );
     });
     document.getElementById("copyBtn").addEventListener("click", function () { copyLinkToClipboard(); });

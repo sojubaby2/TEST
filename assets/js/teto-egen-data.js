@@ -76,17 +76,9 @@ const TETOEGEN_QUESTIONS = [
       { text: "일단 넘기고 다음에 만나서 슬쩍 꺼낸다", score: 1 },
     ],
   },
-  {
-    text: "노래방에서 내 18번 장르는?",
-    options: [
-      { text: "목 터지는 록 발라드, 샤우팅 필수", score: 2 },
-      { text: "잔잔한 어쿠스틱 감성곡", score: 0 },
-      { text: "다 같이 떼창하는 아이돌 노래", score: 1 },
-    ],
-  },
 ];
 
-const TETOEGEN_MAX_SCORE = TETOEGEN_QUESTIONS.length * 2; // 20
+const TETOEGEN_MAX_SCORE = TETOEGEN_QUESTIONS.length * 2; // 18
 
 /*
   4가지 결과: teto-m(테토남), teto-f(테토녀), egen-m(에겐남), egen-f(에겐녀)
@@ -160,7 +152,7 @@ const TETOEGEN_RESULTS = [
 ];
 
 function getTetoEgenResult(score, gender) {
-  const type = score >= 10 ? "teto" : "egen";
+  const type = score >= 9 ? "teto" : "egen";
   return (
     TETOEGEN_RESULTS.find((r) => r.type === type && r.gender === gender) ||
     TETOEGEN_RESULTS[0]

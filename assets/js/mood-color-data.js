@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 나의 무드 컬러 테스트 (mood-color)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다. (life-genre 와 같은 방식)
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다. (life-genre 와 같은 방식)
    ============================================================ */
 const MOODCOLOR_QUESTIONS = [
   { text: "새로운 일을 맡았다",
@@ -20,9 +20,7 @@ const MOODCOLOR_QUESTIONS = [
   { text: "내 방 분위기는?",
     options: [{ text: "밝은 조명에 알록달록한 소품", key: "yellow" }, { text: "남들은 잘 모르는 내 취향으로 가득", key: "purple" }] },
   { text: "일정이 갑자기 취소됐다",
-    options: [{ text: "잘됐다, 오늘은 천천히 쉬자", key: "green" }, { text: "그 시간에 할 다른 일을 바로 찾는다", key: "red" }] },
-  { text: "사람들이 나에게 자주 하는 말은?",
-    options: [{ text: "\"너 진짜 독특하다\"", key: "purple" }, { text: "\"너한테 맡기면 안심돼\"", key: "blue" }] }
+    options: [{ text: "잘됐다, 오늘은 천천히 쉬자", key: "green" }, { text: "그 시간에 할 다른 일을 바로 찾는다", key: "red" }] }
 ];
 
 const MOODCOLOR_APPEARANCES = 4;
@@ -101,12 +99,19 @@ function getMoodColorById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToMoodColorResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["red", "blue", "yellow", "green", "purple"];
+  const appear = {};
+  MOODCOLOR_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * MOODCOLOR_APPEARANCES) / (appear[key] || MOODCOLOR_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getMoodColorById(tied[mix % tied.length]);
 }
 

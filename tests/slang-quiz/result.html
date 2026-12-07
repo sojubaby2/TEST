@@ -86,8 +86,8 @@
     var params = new URLSearchParams(window.location.search);
     var scoreParam = params.get("score");
     var score = scoreParam !== null && !isNaN(Number(scoreParam)) ? Number(scoreParam) : null;
-    // 한 번에 푸는 문제 수(10문항) 기준으로 점수를 냅니다. 전체 문제 은행(60개) 기준이 아니에요.
-    var total = typeof SLANG_TOTAL === "number" ? SLANG_TOTAL : 10;
+    // 한 번에 푸는 문제 수(9문항) 기준으로 점수를 냅니다. 전체 문제 은행(60개) 기준이 아니에요.
+    var total = typeof SLANG_TOTAL === "number" ? SLANG_TOTAL : 9;
     if (score !== null) score = Math.max(0, Math.min(total, Math.round(score)));
 
     var errorBox = document.getElementById("errorBox");

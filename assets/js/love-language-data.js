@@ -68,16 +68,9 @@ const LOVELANG_QUESTIONS = [
       { text: "말없이 뒤에서 꼭 안아 준다", lang: "touch" },
     ],
   },
-  {
-    text: "몸살 기운에 하루 종일 누워 있는 날.",
-    options: [
-      { text: "죽 끓이고 약 챙겨서 머리맡에 둔다", lang: "acts" },
-      { text: "옆에 앉아 이마 짚고 손잡아 준다", lang: "touch" },
-    ],
-  },
 ];
 
-// 위 10문항 구조상 각 언어는 정확히 4번씩 선택지로 등장함 (5C2 조합)
+// 위 9문항 구조상 각 언어는 정확히 4번씩 선택지로 등장함 (5C2 조합)
 const LOVELANG_APPEARANCES = 4;
 
 const LOVELANG_RESULTS = [
@@ -154,16 +147,20 @@ const LOVELANG_RESULTS = [
 ];
 
 function tallyToLoveLangResult(tally) {
-  // [2026-11-11] 동점 고르게: 예전에는 동점이면 목록 앞쪽 유형이 무조건 이겨서 첫 유형이 마지막 유형보다 2.7배 자주 나왔어요.
-  //   이제 동점인 유형들 가운데 답 모양(유형별 득표 수)에 따라 골고루 하나가 정해집니다. 같은 답이면 늘 같은 결과예요.
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["words", "time", "gifts", "acts", "touch"];
+  const appear = {};
+  LOVELANG_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.lang] = (appear[o.lang] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * LOVELANG_APPEARANCES) / (appear[key] || LOVELANG_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
-  const best = tied[mix % tied.length];
-  return getLoveLangById(best);
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
+  return getLoveLangById(tied[mix % tied.length]);
 }
 
 function getLoveLangById(id) {

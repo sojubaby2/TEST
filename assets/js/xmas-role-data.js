@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 크리스마스 캐릭터 테스트 (xmas-role)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다. (life-genre 와 같은 방식)
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다. (life-genre 와 같은 방식)
    ============================================================ */
 const XMASROLE_QUESTIONS = [
   { text: "크리스마스 모임 날, 내가 먼저 하는 일은?",
@@ -20,9 +20,7 @@ const XMASROLE_QUESTIONS = [
   { text: "집에 손님이 오기로 했다. 먼저 신경 쓰는 건?",
     options: [{ text: "조명과 음악, 사진이 잘 나오는 분위기", key: "tree" }, { text: "음식 양과 자리 배치, 치울 순서", key: "elf" }] },
   { text: "친구가 요즘 힘들다고 한다",
-    options: [{ text: "말없이 옆에 앉아 끝까지 들어 준다", key: "snowman" }, { text: "좋아하는 간식을 사 들고 찾아간다", key: "santa" }] },
-  { text: "모임 날 길이 막혀 다들 늦는다",
-    options: [{ text: "식당에 전화해 예약 시간을 미뤄 둔다", key: "elf" }, { text: "\"괜찮아, 천천히 와!\" 먼저 분위기를 풀어 준다", key: "rudolph" }] }
+    options: [{ text: "말없이 옆에 앉아 끝까지 들어 준다", key: "snowman" }, { text: "좋아하는 간식을 사 들고 찾아간다", key: "santa" }] }
 ];
 
 const XMASROLE_APPEARANCES = 4;
@@ -101,12 +99,19 @@ function getXmasRoleById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToXmasRoleResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["santa", "rudolph", "tree", "snowman", "elf"];
+  const appear = {};
+  XMASROLE_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * XMASROLE_APPEARANCES) / (appear[key] || XMASROLE_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getXmasRoleById(tied[mix % tied.length]);
 }
 

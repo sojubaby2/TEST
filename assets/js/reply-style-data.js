@@ -68,13 +68,6 @@ const REPLYSTYLE_QUESTIONS = [
       { text: "\"아침에 답해야지\" 하다가 점심에 답함", key: "ghost" },
     ],
   },
-  {
-    text: "알림을 보자마자 한숨부터 나오는 메시지는?",
-    options: [
-      { text: "\"자니?\" 하고 용건 없는 침묵", key: "novel" },
-      { text: "\"할 말 있는데... 이따 말할게\"", key: "short" },
-    ],
-  },
 ];
 
 const REPLYSTYLE_APPEARANCES = 4;
@@ -152,16 +145,20 @@ function getReplyStyleById(id) {
 }
 
 function tallyToReplyStyleResult(tally) {
-  // [2026-11-11] 동점 고르게: 예전에는 동점이면 목록 앞쪽 유형이 무조건 이겨서 첫 유형이 마지막 유형보다 2.7배 자주 나왔어요.
-  //   이제 동점인 유형들 가운데 답 모양(유형별 득표 수)에 따라 골고루 하나가 정해집니다. 같은 답이면 늘 같은 결과예요.
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["speed", "novel", "emoji", "ghost", "short"];
+  const appear = {};
+  REPLYSTYLE_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * REPLYSTYLE_APPEARANCES) / (appear[key] || REPLYSTYLE_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
-  const best = tied[mix % tied.length];
-  return getReplyStyleById(best);
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
+  return getReplyStyleById(tied[mix % tied.length]);
 }
 
 /* 결과 화면에 덧붙는 내용 (quiz-plus.js 가 "일상에서 이런 순간에 티가 나요" 카드로 그려요)

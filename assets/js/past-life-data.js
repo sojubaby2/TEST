@@ -75,14 +75,6 @@ const PASTLIFE_QUESTIONS = [
       { text: "보고 나서 영감 받아 그림 끄적임", who: "artist" },
     ],
   },
-  {
-    text: "한 달 휴가와 항공권이 공짜로 생겼다. 행선지는?",
-    options: [
-      { text: "지도에도 잘 안 나오는 북쪽 오지", who: "viking" },
-      { text: "이스탄불 대시장에서 흥정하기", who: "merchant" },
-      { text: "피라미드랑 고대 유적 투어", who: "pharaoh" },
-    ],
-  },
 ];
 
 const PASTLIFE_RESULTS = [

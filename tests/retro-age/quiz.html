@@ -8,11 +8,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>옛날 사람 테스트 진행중... | 알아볼괘</title>
 <meta name="robots" content="noindex" />
-<meta name="description" content="유희왕 카드, 국민학교, 밀리오레 강매, 삐삐 공중전화, 학력고사까지. 세대별 추억 15개를 해봤다·안해봤다로 골라 보면 나의 &#x27;추억 나이&#x27;가 나와요." />
+<meta name="description" content="유희왕 카드, 국민학교, 밀리오레 강매, 삐삐 공중전화, 학력고사까지. 세대별 추억 9개를 해봤다·안해봤다로 골라 보면 나의 &#x27;추억 나이&#x27;가 나와요." />
 
 <meta property="og:type" content="website" />
 <meta property="og:title" content="옛날 사람 테스트" />
-<meta property="og:description" content="유희왕 듀얼 해 봤다? 밀리오레에서 강매당해 봤다? 15개 중 몇 개 해 봤어? 나의 추억 나이 확인하기" />
+<meta property="og:description" content="유희왕 듀얼 해 봤다? 밀리오레에서 강매당해 봤다? 9개 중 몇 개 해 봤어? 나의 추억 나이 확인하기" />
 <meta property="og:image" content="../../assets/img/og/retro-age-intro.png" />
 <meta property="og:url" content="./" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -76,7 +76,7 @@
   <div class="progress-outer">
     <div class="progress-inner" id="progressBar" style="width:0%;"></div>
   </div>
-  <div class="progress-label" id="progressLabel">0 / 15</div>
+  <div class="progress-label" id="progressLabel">0 / 9</div>
 
   <div class="card">
     <div class="question-num" id="qNum">Q1</div>
@@ -94,7 +94,7 @@
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     var Q = [];
     NT_DATA.labels.forEach(function (_, k) {
-      Q = Q.concat(shuffle(NT_DATA.questions.filter(function (q) { return q.level === k + 2; })).slice(0, NT_DATA.ask));
+      Q = Q.concat(shuffle(NT_DATA.questions.filter(function (q) { return q.level === k + 2; })).slice(0, (NT_DATA.askBy && NT_DATA.askBy[k]) || NT_DATA.ask));
     });
     shuffle(Q);
     var total = Q.length, current = 0, picks = [];
@@ -127,11 +127,13 @@
       render(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function finish(p) {
-      // 세대별로 해 본 개수. 3개 중 2개 이상 해 본 가장 윗세대가 결과 (하나도 없으면 10대)
+      // 세대별로 해 본 개수(세대마다 2개씩, 가장 젊은 세대만 1개 = 9문항).
+      // 2개를 다 해 본 가장 윗세대가 결과. 없으면, 1개 해 봤고 바로 아랫세대 것도 해 본 가장 윗세대. (하나도 없으면 10대)
       var c = NT_DATA.labels.map(function () { return 0; });
       p.forEach(function (v, i) { if (v === 1) c[Q[i].level - 2] += 1; });
       var lv = 1;
       for (var L = c.length + 1; L >= 2; L--) { if (c[L - 2] >= 2) { lv = L; break; } }
+      if (lv === 1) { for (var M = c.length + 1; M >= 2; M--) { if (c[M - 2] >= 1 && (M === 2 || c[M - 3] >= 1)) { lv = M; break; } } }
       return "result-" + NT_DATA.ids[lv - 1] + ".html?d=" + c.join("-");
     }
     render();

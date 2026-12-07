@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 새해 계획 유형 테스트 (resolution-type)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다. (life-genre 와 같은 방식)
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다. (life-genre 와 같은 방식)
    ============================================================ */
 const RESOLUTIONTYPE_QUESTIONS = [
   { text: "1월 1일 아침, 나는?",
@@ -20,9 +20,7 @@ const RESOLUTIONTYPE_QUESTIONS = [
   { text: "여행 전날 밤의 나는?",
     options: [{ text: "시간대별 일정표를 다시 확인한다", key: "planner" }, { text: "여권과 지갑만 챙기고 잔다", key: "free" }] },
   { text: "새로운 취미에 관심이 생겼다",
-    options: [{ text: "\"같이 할 사람?\" 주변에 먼저 물어본다", key: "declare" }, { text: "그날 바로 장비부터 결제한다", key: "starter" }] },
-  { text: "12월 31일, 올해를 돌아보면?",
-    options: [{ text: "계획은 없었지만 재밌는 일이 많았다", key: "free" }, { text: "크게 한 건 없어도 매일 한 게 쌓였다", key: "steady" }] }
+    options: [{ text: "\"같이 할 사람?\" 주변에 먼저 물어본다", key: "declare" }, { text: "그날 바로 장비부터 결제한다", key: "starter" }] }
 ];
 
 const RESOLUTIONTYPE_APPEARANCES = 4;
@@ -101,12 +99,19 @@ function getResolutionTypeById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToResolutionTypeResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["starter", "steady", "planner", "declare", "free"];
+  const appear = {};
+  RESOLUTIONTYPE_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * RESOLUTIONTYPE_APPEARANCES) / (appear[key] || RESOLUTIONTYPE_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getResolutionTypeById(tied[mix % tied.length]);
 }
 

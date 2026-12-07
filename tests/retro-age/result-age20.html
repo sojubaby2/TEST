@@ -144,7 +144,7 @@
   (function () {
     var ID = "age20", LV = 2, TITLE = "추억 나이 20대", EMO = "🐧";
     // 시대별로 아는 개수 (?d=) - 테스트를 마친 사람에게만 보여요
-    var per = NT_DATA.labels.map(function () { return NT_DATA.ask; });
+    var per = NT_DATA.labels.map(function (_, k) { return (NT_DATA.askBy && NT_DATA.askBy[k]) || NT_DATA.ask; });
     var d = (new URLSearchParams(location.search).get("d") || "").split("-").map(Number);
     if (d.length === per.length && d.every(function (x, i) { return x >= 0 && x <= per[i]; })) {
       var sum = d.reduce(function (a, b) { return a + b; }, 0), all = per.reduce(function (a, b) { return a + b; }, 0);

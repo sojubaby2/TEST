@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 2026 연말 결산 테스트 (year-recap)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다.
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다.
    해가 바뀌면 제목의 연도와 문구만 고쳐 다시 쓸 수 있습니다.
    ============================================================ */
 const YEARRECAP_QUESTIONS = [
@@ -21,9 +21,7 @@ const YEARRECAP_QUESTIONS = [
   { text: "올해 가장 또렷하게 남은 장면은?",
     options: [{ text: "처음 가 본 곳, 처음 해 본 일의 첫날", key: "turn" }, { text: "오래 못 본 사람과 다시 만난 날", key: "people" }] },
   { text: "12월의 나, 지금 배터리는?",
-    options: [{ text: "꽤 차 있다. 올해는 덜 무리했다", key: "rest" }, { text: "빨간불이다. 그래도 해낸 게 많다", key: "sprint" }] },
-  { text: "올해를 영화로 만든다면 마지막 장면은?",
-    options: [{ text: "긴 식탁에 둘러앉아 웃는 얼굴들", key: "people" }, { text: "매일 걷던 길을 오늘도 걷는 뒷모습", key: "root" }] }
+    options: [{ text: "꽤 차 있다. 올해는 덜 무리했다", key: "rest" }, { text: "빨간불이다. 그래도 해낸 게 많다", key: "sprint" }] }
 ];
 
 const YEARRECAP_APPEARANCES = 4;
@@ -102,12 +100,19 @@ function getYearRecapById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToYearRecapResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["sprint", "root", "turn", "rest", "people"];
+  const appear = {};
+  YEARRECAP_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * YEARRECAP_APPEARANCES) / (appear[key] || YEARRECAP_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getYearRecapById(tied[mix % tied.length]);
 }
 

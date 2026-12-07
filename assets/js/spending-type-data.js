@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 소비 유형 테스트 (spending-type)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다. (life-genre 와 같은 방식)
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다. (life-genre 와 같은 방식)
    ============================================================ */
 const SPENDINGTYPE_QUESTIONS = [
   { text: "갖고 싶던 물건이 눈앞에 있다",
@@ -20,9 +20,7 @@ const SPENDINGTYPE_QUESTIONS = [
   { text: "연말에 돈을 쓴다면?",
     options: [{ text: "혼자라도 가 보고 싶던 곳에 간다", key: "exp" }, { text: "고마운 사람들에게 선물을 돌린다", key: "giver" }] },
   { text: "세일 문자가 왔다",
-    options: [{ text: "필요한 게 없으면 열어 보지도 않는다", key: "saver" }, { text: "봐 둔 물건이 얼마나 내렸는지 확인한다", key: "value" }] },
-  { text: "길에서 예쁜 걸 발견했다",
-    options: [{ text: "\"이거 누구한테 딱인데\" 하고 떠올린다", key: "giver" }, { text: "\"이건 내 거다\" 하고 집어 든다", key: "flex" }] }
+    options: [{ text: "필요한 게 없으면 열어 보지도 않는다", key: "saver" }, { text: "봐 둔 물건이 얼마나 내렸는지 확인한다", key: "value" }] }
 ];
 
 const SPENDINGTYPE_APPEARANCES = 4;
@@ -101,12 +99,19 @@ function getSpendingTypeById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToSpendingTypeResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["value", "flex", "exp", "saver", "giver"];
+  const appear = {};
+  SPENDINGTYPE_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * SPENDINGTYPE_APPEARANCES) / (appear[key] || SPENDINGTYPE_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getSpendingTypeById(tied[mix % tied.length]);
 }
 

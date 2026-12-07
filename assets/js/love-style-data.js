@@ -75,23 +75,15 @@ const LOVESTYLE_QUESTIONS = [
       { text: "\"아 그래?\" 하고 몰래 그 동기 프로필 검색", score: 1 },
     ],
   },
-  {
-    text: "친구 결혼식에서 들은 혼인 서약 중 가장 마음에 꽂힌 문장은?",
-    options: [
-      { text: "\"어떤 일이든 제일 먼저 너랑 나눌게\"", score: 1 },
-      { text: "\"평생 너만 보고 미치도록 사랑할게\"", score: 2 },
-      { text: "\"너만의 시간도 꼭 지켜 줄게\"", score: 0 },
-    ],
-  },
 ];
 
-const LOVESTYLE_MAX_SCORE = LOVESTYLE_QUESTIONS.length * 2; // 20
+const LOVESTYLE_MAX_SCORE = LOVESTYLE_QUESTIONS.length * 2; // 18
 
 const LOVESTYLE_RESULTS = [
   {
     id: 1,
     min: 0,
-    max: 4,
+    max: 3,
     emoji: "🦅",
     title: "자유로운 독립연애형",
     subtitle: "연애도 좋지만 내 공간이 더 소중해",
@@ -104,8 +96,8 @@ const LOVESTYLE_RESULTS = [
   },
   {
     id: 2,
-    min: 5,
-    max: 8,
+    min: 4,
+    max: 7,
     emoji: "🍵",
     title: "잔잔한 안정 추구형",
     subtitle: "요란하지 않지만 편안한 연애가 좋아",
@@ -118,8 +110,8 @@ const LOVESTYLE_RESULTS = [
   },
   {
     id: 3,
-    min: 9,
-    max: 12,
+    min: 8,
+    max: 10,
     emoji: "🎣",
     title: "밀당의 고수형",
     subtitle: "적당한 긴장감이 있어야 재밌지",
@@ -132,8 +124,8 @@ const LOVESTYLE_RESULTS = [
   },
   {
     id: 4,
-    min: 13,
-    max: 16,
+    min: 11,
+    max: 14,
     emoji: "💌",
     title: "다정한 로맨티스트형",
     subtitle: "표현하는 사랑이 진짜 사랑이지",
@@ -146,8 +138,8 @@ const LOVESTYLE_RESULTS = [
   },
   {
     id: 5,
-    min: 17,
-    max: 20,
+    min: 15,
+    max: 18,
     emoji: "🔥",
     title: "올인 불꽃연애형",
     subtitle: "한번 빠지면 화끈하게 올인",

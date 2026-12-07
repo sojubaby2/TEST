@@ -76,23 +76,15 @@ const SOCIOPATH_QUESTIONS = [
       { text: "\"나 오늘 짜장 아니면 우울해\" 감성 호소", score: 1 },
     ],
   },
-  {
-    text: "단톡방 '서로 한 줄 평 해 주기' 게임, 나에게 달린 평은?",
-    options: [
-      { text: "\"정 많아서 탈인 애\"", score: 0 },
-      { text: "\"속을 1도 모르겠는 계산기\"", score: 2 },
-      { text: "\"따뜻한데 가끔 서늘한 애\"", score: 1 },
-    ],
-  },
 ];
 
-const SOCIOPATH_MAX_SCORE = SOCIOPATH_QUESTIONS.length * 2; // 20
+const SOCIOPATH_MAX_SCORE = SOCIOPATH_QUESTIONS.length * 2; // 18
 
 const SOCIOPATH_RESULTS = [
   {
     id: 1,
     min: 0,
-    max: 4,
+    max: 3,
     emoji: "🐑",
     title: "순한 양 마음형",
     subtitle: "공감능력 최상, 정 많은 당신",
@@ -108,8 +100,8 @@ const SOCIOPATH_RESULTS = [
   },
   {
     id: 2,
-    min: 5,
-    max: 8,
+    min: 4,
+    max: 7,
     emoji: "⚖️",
     title: "균형잡힌 현실주의형",
     subtitle: "감정과 이성 사이 균형을 잘 잡는 당신",
@@ -125,8 +117,8 @@ const SOCIOPATH_RESULTS = [
   },
   {
     id: 3,
-    min: 9,
-    max: 12,
+    min: 8,
+    max: 10,
     emoji: "♟️",
     title: "냉철한 전략가형",
     subtitle: "머릿속에 늘 다음 수가 있는 당신",
@@ -142,8 +134,8 @@ const SOCIOPATH_RESULTS = [
   },
   {
     id: 4,
-    min: 13,
-    max: 16,
+    min: 11,
+    max: 14,
     emoji: "🎭",
     title: "타고난 설계자형",
     subtitle: "매력과 계산을 동시에 갖춘 당신",
@@ -159,8 +151,8 @@ const SOCIOPATH_RESULTS = [
   },
   {
     id: 5,
-    min: 17,
-    max: 20,
+    min: 15,
+    max: 18,
     emoji: "🧊",
     title: "얼음같은 지배자형",
     subtitle: "흔들리지 않는 얼음멘탈의 소유자",

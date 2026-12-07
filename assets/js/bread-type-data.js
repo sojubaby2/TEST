@@ -1,6 +1,6 @@
 /* ============================================================
    알아볼괘 - 나는 어떤 빵일까? (bread-type)
-   10문항, 보기 2개. 다섯 유형이 각각 4번씩 나옵니다. (life-genre 와 같은 방식)
+   9문항, 보기 2개. 유형마다 3~4번씩 나옵니다. (life-genre 와 같은 방식)
    ============================================================ */
 const BREADTYPE_QUESTIONS = [
   { text: "처음 만난 사람들과의 자리, 나는?",
@@ -20,9 +20,7 @@ const BREADTYPE_QUESTIONS = [
   { text: "단톡방에서 나는?",
     options: [{ text: "새 소식과 재밌는 걸 제일 먼저 올린다", key: "saltbread" }, { text: "필요한 말만 짧고 정확하게 한다", key: "baguette" }] },
   { text: "오랜만에 친구에게 연락이 왔다",
-    options: [{ text: "\"야, 얼굴 보자!\" 바로 날짜를 잡는다", key: "danpat" }, { text: "반갑게 답하고 편할 때 보자고 한다", key: "sikppang" }] },
-  { text: "누군가 내 일을 지적했다",
-    options: [{ text: "맞는 말이면 받아들이고, 아니면 반박한다", key: "baguette" }, { text: "괜찮은 척하지만 집에 와서 계속 생각난다", key: "croissant" }] }
+    options: [{ text: "\"야, 얼굴 보자!\" 바로 날짜를 잡는다", key: "danpat" }, { text: "반갑게 답하고 편할 때 보자고 한다", key: "sikppang" }] }
 ];
 
 const BREADTYPE_APPEARANCES = 4;
@@ -101,12 +99,19 @@ function getBreadTypeById(id) {
 
 /* 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요. */
 function tallyToBreadTypeResult(tally) {
+  // [2026-12-07] 문항을 9개로 줄이면서 유형마다 보기에 나오는 횟수가 달라졌어요(3~4번).
+  //   그래서 득표 수가 아니라 "나온 횟수 중 몇 번 골랐나"로 견줍니다. tally 값도 4번 기준으로 맞춰 두어
+  //   문제 화면이 계산하는 "이 유형이 나온 정도(%)"가 100%까지 올바르게 나옵니다.
   const order = ["sikppang", "croissant", "saltbread", "danpat", "baguette"];
+  const appear = {};
+  BREADTYPE_QUESTIONS.forEach((q) => q.options.forEach((o) => { appear[o.key] = (appear[o.key] || 0) + 1; }));
+  order.forEach((key) => { tally[key] = ((tally[key] || 0) * BREADTYPE_APPEARANCES) / (appear[key] || BREADTYPE_APPEARANCES); });
   let bestCount = -1;
-  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key] || 0); });
-  const tied = order.filter((key) => (tally[key] || 0) === bestCount);
+  order.forEach((key) => { bestCount = Math.max(bestCount, tally[key]); });
+  const tied = order.filter((key) => Math.abs(tally[key] - bestCount) < 1e-9);
+  // 동점이면 답 모양에 따라 골고루 하나를 정합니다. 같은 답이면 늘 같은 결과예요.
   let mix = 7;
-  order.forEach((key, i) => { mix = (mix * 31 + (tally[key] || 0) * (i + 3)) % 9973; });
+  order.forEach((key, i) => { mix = (mix * 31 + Math.round(tally[key] * 3) * (i + 3)) % 9973; });
   return getBreadTypeById(tied[mix % tied.length]);
 }
 

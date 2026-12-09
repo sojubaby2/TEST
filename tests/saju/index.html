@@ -37,12 +37,13 @@
     <p style="margin:0 0 10px;font-size:14px;color:var(--text-sub);">✅ <b>초년 · 중년 · 말년</b> 운과 10년마다 바뀌는 <b>대운</b> 흐름</p>
     <p style="margin:0 0 10px;font-size:14px;color:var(--text-sub);">✅ 올해와 내년에 어떤 일이 전면에 나오는지까지</p>
     <p style="margin:0 0 10px;font-size:14px;color:var(--text-sub);">✅ 절기가 바뀌는 순간을 직접 계산해 <b>월주를 정확하게</b></p>
+    <p style="margin:0 0 10px;font-size:14px;color:var(--text-sub);">✅ <b>양력 · 음력(윤달 포함)</b> 어느 쪽 생일로도 볼 수 있어요</p>
     <p style="margin:0;font-size:14px;color:var(--text-sub);">✅ 십신·용신 같은 원리는 따로 접어뒀어요 (궁금하면 펼쳐보기)</p>
   </div>
 
   <div class="card">
     <div class="saju-form-group">
-      <label for="birthDate">생년월일 (양력)</label>
+      <label for="birthDate">생년월일</label>
       <input class="saju-input" type="date" id="birthDate" min="1900-01-01" max="2050-12-31" required />
     </div>
 
@@ -123,10 +124,11 @@
 
     <h2>자주 묻는 질문</h2>
     <div class="faq-item">
-      <p class="faq-q">음력 생일로 입력해야 하나요?</p>
+      <p class="faq-q">음력 생일만 아는데 입력할 수 있나요?</p>
       <p class="faq-a">
-        아니요, 양력으로 넣으시면 됩니다. 만세력이 내부에서 절기와 간지를 계산하기 때문에
-        음력을 따로 변환하실 필요가 없어요. 음력만 아신다면 양력으로 바꿔서 입력해주세요.
+        네. 생년월일 칸 위에서 '음력'을 고르고 음력 날짜를 넣으시면 양력으로 바꿔서 계산해요.
+        윤달에 태어났다면 '윤달에 태어났어요'를 체크해 주세요. 바뀐 양력 날짜는 입력 칸 아래에 바로 보여 드려요.
+        사주는 절기를 기준으로 하기 때문에 어느 쪽으로 넣어도 결과는 같습니다.
       </p>
     </div>
     <div class="faq-item">
@@ -166,6 +168,8 @@
 </main>
 
 <script src="../../assets/js/vendor/manseryeok.min.js"></script>
+<script src="../../assets/js/vendor/korean-lunar-calendar.min.js"></script>
+<script src="../../assets/js/birth-cal.js"></script>
 <script>
   (function () {
     var dateInput = document.getElementById("birthDate");
@@ -175,6 +179,8 @@
     var timeUnknown = document.getElementById("timeUnknown");
     var submitBtn = document.getElementById("submitBtn");
     var errorMsg = document.getElementById("errorMsg");
+    var birthCal = BirthCal.mount("birthDate");   // 양력/음력 고르기 (birth-cal.js)
+    document.addEventListener("change", function () { errorMsg.style.display = "none"; });
 
     // 시(1~12) / 분(0~59) 옵션 채우기
     for (var hh = 1; hh <= 12; hh++) {
@@ -212,19 +218,17 @@
 
     submitBtn.addEventListener("click", function () {
       errorMsg.style.display = "none";
-      var dateVal = dateInput.value;
-      if (!dateVal) {
-        errorMsg.textContent = "생년월일을 입력해주세요.";
+      // 음력으로 넣었으면 여기서 양력으로 바뀌어 나옵니다
+      var birth = birthCal.read();
+      if (!birth.ok) {
+        errorMsg.textContent = birth.error;
         errorMsg.style.display = "block";
         return;
       }
-      var parts = dateVal.split("-");
-      var y = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      var d = parseInt(parts[2], 10);
+      var y = birth.y, m = birth.m, d = birth.d;
 
       if (!Manseryeok.isSupportedYear(y)) {
-        errorMsg.textContent = "1900~2050년생만 계산할 수 있어요.";
+        errorMsg.textContent = "양력 기준 1900~2050년생만 계산할 수 있어요.";
         errorMsg.style.display = "block";
         return;
       }
@@ -232,6 +236,7 @@
       var genderEl = document.querySelector('input[name="gender"]:checked');
       var query = "y=" + y + "&m=" + m + "&d=" + d;
       query += "&g=" + (genderEl ? genderEl.value : "male");
+      if (birth.cal === "lunar") query += "&cal=lunar";
       if (!timeUnknown.checked) {
         var hour24 = to24Hour(ampmSelect.value, hourSelect.value);
         var minute = parseInt(minuteSelect.value, 10);

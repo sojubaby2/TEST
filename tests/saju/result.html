@@ -74,6 +74,8 @@
 </main>
 
 <script src="../../assets/js/vendor/manseryeok.min.js"></script>
+<script src="../../assets/js/vendor/korean-lunar-calendar.min.js"></script>
+<script src="../../assets/js/birth-cal.js"></script>
 <script src="../../assets/js/saju-data.js"></script>
 <script src="../../assets/js/saju-engine.js"></script>
 <script src="../../assets/js/saju-reading.js"></script>
@@ -144,7 +146,10 @@
     });
 
     // 출생 정보 라벨 (그리드 카드 안에 렌더러가 비워둔 자리)
-    var birthLabel = y + "년 " + m + "월 " + d + "일";
+    var birthLabel = "양력 " + y + "년 " + m + "월 " + d + "일";
+    // 음력 날짜도 같이 보여 줍니다 (음력으로 입력했으면 그 표시도)
+    var lunarText = window.BirthCal ? BirthCal.lunarLabel(y, m, d) : "";
+    if (lunarText) birthLabel += " (" + lunarText + (params.get("cal") === "lunar" ? " 입력" : "") + ")";
     if (hasTime) {
       birthLabel += " " + h + "시 " + mi + "분 출생";
       if (saju.isTimeCorrected && saju.correctedTime) {

@@ -46,7 +46,7 @@
       <input class="saju-input" type="text" id="nameA" maxlength="20" placeholder="이름을 입력해주세요" />
     </div>
     <div class="saju-form-group">
-      <label for="birthDateA">생년월일 (양력)</label>
+      <label for="birthDateA">생년월일</label>
       <input class="saju-input" type="date" id="birthDateA" min="1900-01-01" max="2050-12-31" required />
     </div>
     <div class="saju-form-group">
@@ -73,7 +73,7 @@
       <input class="saju-input" type="text" id="nameB" maxlength="20" placeholder="이름을 입력해주세요" />
     </div>
     <div class="saju-form-group">
-      <label for="birthDateB">생년월일 (양력)</label>
+      <label for="birthDateB">생년월일</label>
       <input class="saju-input" type="date" id="birthDateB" min="1900-01-01" max="2050-12-31" required />
     </div>
     <div class="saju-form-group">
@@ -191,6 +191,8 @@
 </main>
 
 <script src="../../assets/js/vendor/manseryeok.min.js"></script>
+<script src="../../assets/js/vendor/korean-lunar-calendar.min.js"></script>
+<script src="../../assets/js/birth-cal.js"></script>
 <script>
   (function () {
     function setupTimePicker(suffix) {
@@ -222,6 +224,9 @@
 
     setupTimePicker("A");
     setupTimePicker("B");
+    // 양력/음력 고르기 (birth-cal.js)
+    var birthCals = { A: BirthCal.mount("birthDateA"), B: BirthCal.mount("birthDateB") };
+    document.addEventListener("change", function () { document.getElementById("errorMsg").style.display = "none"; });
 
     function to24Hour(ampm, hour12) {
       hour12 = parseInt(hour12, 10);
@@ -231,21 +236,19 @@
 
     function readPerson(suffix, label, errors) {
       var name = document.getElementById("name" + suffix).value.trim();
-      var dateVal = document.getElementById("birthDate" + suffix).value;
       if (!name) {
         errors.push(label + "의 이름을 입력해주세요.");
         return null;
       }
-      if (!dateVal) {
-        errors.push(label + "의 생년월일을 입력해주세요.");
+      // 음력으로 넣었으면 여기서 양력으로 바뀌어 나옵니다
+      var birth = birthCals[suffix].read();
+      if (!birth.ok) {
+        errors.push(label + ": " + birth.error);
         return null;
       }
-      var parts = dateVal.split("-");
-      var y = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      var d = parseInt(parts[2], 10);
+      var y = birth.y, m = birth.m, d = birth.d;
       if (!Manseryeok.isSupportedYear(y)) {
-        errors.push(label + "는 1900~2050년생만 계산할 수 있어요.");
+        errors.push(label + "는 양력 기준 1900~2050년생만 계산할 수 있어요.");
         return null;
       }
 

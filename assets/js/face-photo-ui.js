@@ -217,7 +217,7 @@ const FacePhotoUI = (function () {
 
         const q = "?m=" + encodeURIComponent(FaceAnalyze.encodeMetrics(res.metrics))
                 + "&p=" + top.percent;
-        window.location.href = "result-" + top.id + ".html" + q;
+        window.location.href = "result-" + top.id + q;
       } catch (e) {
         // 무슨 일이 있었는지는 콘솔에 그대로 남겨둡니다 (문의가 오면 여기를 봐요)
         if (window.console && console.error) console.error("[알아볼괘] 사진 분석 실패:", e);

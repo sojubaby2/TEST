@@ -73,7 +73,7 @@
   }
 
   /* ============ 1) 시작 화면 ============ */
-  var startBtn = document.querySelector('.btn[href^="quiz.html"]');
+  var startBtn = document.querySelector('.btn[href^="quiz"]');
   if (startBtn && document.querySelector(".hero")) {
     var box = el("div", "qp-name");
     var lab = el("label", null, "이름을 넣으면 결과에 불러드려요");

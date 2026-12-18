@@ -113,7 +113,7 @@ function renderCompatSection(containerId, resultsArray, compat, linkPrefix, labe
       '" href="' +
       linkPrefix +
       targetResult.id +
-      '.html">' +
+      '">' +
       '<div class="compat-label">' +
       label +
       "</div>" +

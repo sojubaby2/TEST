@@ -2546,7 +2546,7 @@ function getDreamExtra(id) {
     var guide = {"동물": "animal", "자연현상": "nature", "사람관계": "people", "신체": "body", "행동상황": "action", "초자연": "spirit", "사물": "object", "음식배설": "food", "장소": "place", "활동취미": "hobby"}[ex.dream.category];
     var meta = getDreamCategoryMeta(ex.dream.category);
     if (guide) {
-      html += '<a class="dream-result-item" href="../../blog/dream-' + guide + '.html"><div class="dream-result-emoji">📚</div>' +
+      html += '<a class="dream-result-item" href="../../blog/dream-' + guide + '"><div class="dream-result-emoji">📚</div>' +
         '<div class="dream-result-info"><h3>' + ((meta && meta.label) || "") + ' 꿈해몽 15가지 한 번에 보기</h3>' +
         "<p>비슷한 꿈의 뜻과 장면별 풀이를 한 글에 모았어요</p></div>" + '<div class="arrow">›</div></a>';
     }
@@ -2561,7 +2561,7 @@ function getDreamExtra(id) {
       ex.related.forEach(function (item) {
         var a = document.createElement("a");
         a.className = "dream-result-item";
-        a.href = "result-" + item.id + ".html";
+        a.href = "result-" + item.id;
         a.innerHTML = '<div class="dream-result-emoji">' + item.emoji + "</div>" +
           '<div class="dream-result-info"><h3>' + item.keyword + '<span class="dream-badge ' + (cls[item.fortune] || "dream-badge-mixed") + '">' + item.fortune + "</span></h3>" +
           "<p>" + item.summary + "</p></div>" + '<div class="arrow">›</div>';

@@ -3722,3 +3722,9 @@ body.tarot2 .site-header .logo-mark {
 .legal h3[id] { scroll-margin-top: 16px; }
 .legal .dream-also { font-size: 13.5px; color: #5A5F7A; }
 .legal .dream-note { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: #F2F3F8; font-size: 13.5px; line-height: 1.75; color: #3B405E; }
+
+/* [2026-12-18] 읽을거리 글 맨 위 그림 (운영자가 직접 그린 티남이·티녀) */
+.post-fig { margin: 0 0 24px; padding: 20px 16px 12px; border-radius: 16px; background: #F2F3F8; text-align: center; }
+.post-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: 240px; margin: 0 auto; }
+.post-fig figcaption { margin-top: 8px; font-size: 13px; color: #5A5E78; }
+.post-meta a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
